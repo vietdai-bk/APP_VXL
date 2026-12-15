@@ -14,32 +14,13 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: 'stable'
-      - name: Patch Android compileSdk to 36
-        working-directory: esp32_audio_app/android
-        run: |
-          if [ -f app/build.gradle.kts ]; then
-            sed -i 's/compileSdk = .*/compileSdk = 36/g' app/build.gradle.kts
-          elif [ -f app/build.gradle ]; then
-            sed -i 's/compileSdkVersion .*/compileSdkVersion 36/g' app/build.gradle
-            sed -i 's/compileSdk .*/compileSdk 36/g' app/build.gradle
-          fi
-          cat << 'EOF' >> build.gradle
-          subprojects {
-              afterEvaluate { project ->
-                  if (project.hasProperty('android')) {
-                      project.android {
-                          compileSdkVersion 36
-                      }
-                  }
-              }
-          }
-          EOF
       - working-directory: esp32_audio_app
         run: flutter pub get
       - working-directory: esp32_audio_app
-        run: flutter build apk --release
+        run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
           name: esp32-audio-app-apk
-          path: esp32_audio_app/build/app/outputs/flutter-apk/app-release.apk
+          path: esp32_audio_app/build/app/outputs/flutter-apk/app-debug.apk
