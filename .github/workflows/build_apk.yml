@@ -24,6 +24,29 @@ jobs:
             sed -i 's/compileSdkVersion .*/compileSdkVersion 36/g' app/build.gradle
             sed -i 's/compileSdk .*/compileSdk 36/g' app/build.gradle
           fi
+          if [ -f build.gradle.kts ]; then
+            cat << 'EOF' >> build.gradle.kts
+          subprojects {
+              afterEvaluate {
+                  extensions.findByName("android")?.let {
+                      (it as com.android.build.gradle.BaseExtension).compileSdkVersion(36)
+                  }
+              }
+          }
+          EOF
+          elif [ -f build.gradle ]; then
+            cat << 'EOF' >> build.gradle
+          subprojects {
+              afterEvaluate { project ->
+                  if (project.hasProperty('android')) {
+                      project.android {
+                          compileSdkVersion 36
+                      }
+                  }
+              }
+          }
+          EOF
+          fi
       - working-directory: esp32_audio_app
         run: flutter pub get
       - working-directory: esp32_audio_app
@@ -31,4 +54,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: esp32-audio-app-apk
-          path: esp32_audio_app/build/app/outputs/flutter-apk/app-debug.apk
+          path: esp32_audio_app/build/app/outputs/**/*.apk
